@@ -1,5 +1,6 @@
 package com.example.akseskita.repository
 
+import com.example.akseskita.data.SupabaseProvider
 import com.example.akseskita.model.AuthUser
 import com.example.akseskita.repository.mock.MockAuthRepository
 
@@ -13,8 +14,8 @@ sealed interface SignUpResult {
 
 /**
  * Kontrak autentikasi. ViewModel hanya bergantung pada interface ini.
- * Tahap A : [MockAuthRepository] (tiruan, hanya untuk menguji UI dan navigasi).
- * Tahap B : implementasi Supabase Auth menggantikan mock di [AuthRepositoryProvider].
+ * - [SupabaseAuthRepository]: autentikasi sungguhan (dipakai bila SUPABASE_URL dan SUPABASE_KEY terisi).
+ * - [MockAuthRepository]: tiruan untuk menjalankan UI tanpa kunci Supabase (muncul banner "Mode uji").
  */
 interface AuthRepository {
     /** true bila ini autentikasi tiruan; UI menampilkan penanda "Mode uji". */
@@ -32,5 +33,6 @@ interface AuthRepository {
 
 /** Satu-satunya tempat memilih implementasi repository. */
 object AuthRepositoryProvider {
-    fun create(): AuthRepository = MockAuthRepository() // Tahap B: ganti dengan repository Supabase
+    fun create(): AuthRepository =
+        if (SupabaseProvider.isConfigured) SupabaseAuthRepository() else MockAuthRepository()
 }

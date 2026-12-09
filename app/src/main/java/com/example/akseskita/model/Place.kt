@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Place(
     val id: String,
-    @SerialName("user_id") val userId: String,
+    // null bila akun pembuat sudah dihapus (kolom DB: ON DELETE SET NULL)
+    @SerialName("user_id") val userId: String? = null,
     val name: String,
     val category: String,
     val address: String,
