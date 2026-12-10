@@ -3,13 +3,6 @@ package com.example.akseskita.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/*
- * Model KHUSUS INSERT. Jangan memakai Place/Review/Community/Message untuk insert:
- * model tersebut berisi id dan created_at yang diisi database, sedangkan hak INSERT klien
- * dibatasi per kolom. user_id / created_by tidak dikirim: database mengisinya dengan
- * auth.uid() (identitas akun yang login), lalu policy RLS memeriksanya kembali.
- */
-
 @Serializable
 data class PlaceInsert(
     val name: String,
@@ -23,7 +16,11 @@ data class PlaceInsert(
     @SerialName("accessible_toilet") val accessibleToilet: Boolean? = null,
     @SerialName("wide_entrance") val wideEntrance: Boolean? = null,
     @SerialName("guiding_block") val guidingBlock: Boolean? = null,
-    @SerialName("priority_parking") val priorityParking: Boolean? = null
+    @SerialName("priority_parking") val priorityParking: Boolean? = null,
+    // Kolom tambahan Direktori Tempat (lihat PLACES_SCHEMA.sql)
+    @SerialName("braille_info") val brailleInfo: Boolean? = null,
+    @SerialName("hearing_support") val hearingSupport: Boolean? = null,
+    @SerialName("accessibility_notes") val accessibilityNotes: String? = null
 )
 
 @Serializable

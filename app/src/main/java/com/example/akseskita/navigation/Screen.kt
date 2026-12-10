@@ -17,6 +17,9 @@ sealed class Screen(val route: String) {
 
     // Tempat
     data object AddPlace : Screen("add_place")
+    data object EditPlace : Screen("edit_place/{$ARG_PLACE_ID}") {
+        fun createRoute(placeId: String) = "edit_place/$placeId"
+    }
     data object PlaceDetail : Screen("place_detail/{$ARG_PLACE_ID}") {
         fun createRoute(placeId: String) = "place_detail/$placeId"
     }

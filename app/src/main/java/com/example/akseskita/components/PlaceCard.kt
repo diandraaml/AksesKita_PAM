@@ -10,29 +10,39 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Accessible
+import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material.icons.outlined.Elevator
+import androidx.compose.material.icons.outlined.Hearing
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LocalParking
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Texture
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Wc
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import com.example.akseskita.model.FacilityStatus
 import com.example.akseskita.model.FacilityType
 import com.example.akseskita.model.Place
@@ -58,11 +69,17 @@ import com.example.akseskita.ui.theme.AksesKitaTheme
 import com.example.akseskita.ui.theme.Dimens
 import java.util.Locale
 
+/**
+ * Kartu tempat di daftar Jelajahi.
+ *
+ * [averageRating] dan [reviewCount] disediakan untuk fitur ulasan (Anggota 2). Bila [reviewCount]
+ * null (data ulasan belum dimuat), baris rating disembunyikan agar tidak menampilkan info palsu.
+ */
 @Composable
 fun PlaceCard(
     place: Place,
-    averageRating: Double?,
-    reviewCount: Int,
+    averageRating: Double? = null,
+    reviewCount: Int? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -76,7 +93,8 @@ fun PlaceCard(
         Column {
             PlaceImage(
                 imageUrl = place.imageUrl,
-                name = place.name,
+                // Dekoratif di dalam kartu: nama tempat sudah dibacakan TalkBack.
+                contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
@@ -113,35 +131,80 @@ fun PlaceCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                RatingSummary(averageRating = averageRating, reviewCount = reviewCount)
+                if (reviewCount != null) {
+                    RatingSummary(averageRating = averageRating, reviewCount = reviewCount)
+                }
                 FacilityChips(place = place)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Lihat detail",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = AkPrimary
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = AkPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
 }
 
-/** Foto tempat; menampilkan placeholder bila belum ada gambar. */
+/**
+ * Foto tempat dari Supabase Storage. Menampilkan placeholder bila URL kosong,
+ * dan ikon "gambar rusak" bila gagal dimuat (misalnya offline atau file terhapus).
+ */
 @Composable
-fun PlaceImage(imageUrl: String?, name: String, modifier: Modifier = Modifier) {
+fun PlaceImage(
+    imageUrl: String?,
+    contentDescription: String?,
+    modifier: Modifier = Modifier
+) {
     if (imageUrl.isNullOrBlank()) {
-        Box(
-            modifier = modifier.background(AkSurfaceMuted),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Image,
-                contentDescription = null,
-                tint = AkTextSecondary,
-                modifier = Modifier.size(32.dp)
-            )
-        }
-    } else {
+        ImageFallback(icon = Icons.Outlined.Image, label = "Belum ada foto", modifier = modifier)
+        return
+    }
+    var failed by remember(imageUrl) { mutableStateOf(false) }
+    Box(modifier = modifier.background(AkSurfaceMuted)) {
         AsyncImage(
             model = imageUrl,
-            contentDescription = "Foto $name",
+            contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
-            modifier = modifier.background(AkSurfaceMuted)
+            onState = { state -> failed = state is AsyncImagePainter.State.Error },
+            modifier = Modifier.fillMaxSize()
         )
+        if (failed) {
+            ImageFallback(
+                icon = Icons.Outlined.BrokenImage,
+                label = "Foto gagal dimuat",
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}
+
+@Composable
+private fun ImageFallback(icon: ImageVector, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.background(AkSurfaceMuted),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AkTextSecondary,
+            modifier = Modifier.size(32.dp)
+        )
+        Spacer(Modifier.size(Dimens.SpaceXs))
+        Text(text = label, style = MaterialTheme.typography.bodySmall, color = AkTextSecondary)
     }
 }
 
@@ -183,6 +246,7 @@ private fun RatingSummary(averageRating: Double?, reviewCount: Int) {
     }
 }
 
+/** Ringkasan fasilitas yang TERCATAT TERSEDIA (maksimal 3 chip + jumlah sisanya). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FacilityChips(place: Place) {
@@ -196,24 +260,29 @@ private fun FacilityChips(place: Place) {
         return
     }
     FlowRow(
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = "Fasilitas tersedia: " + available.joinToString(", ") { it.type.label }
+        },
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSm)
     ) {
-        available.take(3).forEach { FacilityChip(it.type) }
+        available.take(3).forEach { AccessibilityChip(it.type) }
         if (available.size > 3) {
             Text(
                 text = "+${available.size - 3} lainnya",
                 style = MaterialTheme.typography.labelMedium,
-                color = AkTextSecondary
+                color = AkTextSecondary,
+                modifier = Modifier.align(Alignment.CenterVertically)
             )
         }
     }
 }
 
+/** Chip kecil berisi ikon + nama singkat fasilitas (dipakai kartu dan halaman detail). */
 @Composable
-private fun FacilityChip(type: FacilityType) {
+fun AccessibilityChip(type: FacilityType, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(AkPrimaryLight)
             .padding(horizontal = Dimens.SpaceSm, vertical = Dimens.SpaceXs),
@@ -234,14 +303,16 @@ private fun FacilityChip(type: FacilityType) {
     }
 }
 
-/** Ikon outline untuk setiap jenis fasilitas (dipakai juga oleh halaman detail tempat). */
-fun FacilityType.icon() = when (this) {
+/** Ikon outline untuk setiap jenis fasilitas (dipakai juga oleh halaman detail dan form). */
+fun FacilityType.icon(): ImageVector = when (this) {
     FacilityType.WHEELCHAIR_RAMP -> Icons.Outlined.Accessible
     FacilityType.ACCESSIBLE_LIFT -> Icons.Outlined.Elevator
     FacilityType.ACCESSIBLE_TOILET -> Icons.Outlined.Wc
     FacilityType.WIDE_ENTRANCE -> Icons.Outlined.MeetingRoom
     FacilityType.GUIDING_BLOCK -> Icons.Outlined.Texture
     FacilityType.PRIORITY_PARKING -> Icons.Outlined.LocalParking
+    FacilityType.BRAILLE_INFO -> Icons.Outlined.TouchApp
+    FacilityType.HEARING_SUPPORT -> Icons.Outlined.Hearing
 }
 
 internal fun formatRating(value: Double): String =
@@ -258,8 +329,6 @@ private fun PlaceCardPreview() {
             PlaceCard(PreviewData.place, averageRating = 4.5, reviewCount = 12, onClick = {})
             PlaceCard(
                 PreviewData.place.copy(wheelchairRamp = null, accessibleToilet = null, wideEntrance = null),
-                averageRating = null,
-                reviewCount = 0,
                 onClick = {}
             )
         }

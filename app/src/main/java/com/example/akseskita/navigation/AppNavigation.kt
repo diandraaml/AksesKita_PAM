@@ -35,6 +35,7 @@ import com.example.akseskita.screen.community.CommunityDetailScreen
 import com.example.akseskita.screen.community.CommunityListScreen
 import com.example.akseskita.screen.home.HomeScreen
 import com.example.akseskita.screen.place.AddPlaceScreen
+import com.example.akseskita.screen.place.EditPlaceScreen
 import com.example.akseskita.screen.place.PlaceDetailScreen
 import com.example.akseskita.screen.place.PlaceListScreen
 import com.example.akseskita.screen.profile.ProfileScreen
@@ -155,7 +156,23 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(Screen.AddPlace.route) {
-                AddPlaceScreen(onBack = { navController.popBackStack() })
+                AddPlaceScreen(
+                    onBack = { navController.popBackStack() },
+                    // Setelah tersimpan: buka detail tempat baru, halaman Tambah dibuang dari back stack.
+                    onPlaceSaved = { id ->
+                        navController.navigate(Screen.PlaceDetail.createRoute(id)) {
+                            popUpTo(Screen.AddPlace.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable(Screen.EditPlace.route, arguments = placeIdArg) { entry ->
+                val placeId = entry.arguments?.getString(ARG_PLACE_ID).orEmpty()
+                EditPlaceScreen(
+                    placeId = placeId,
+                    onBack = { navController.popBackStack() },
+                    onPlaceSaved = { navController.popBackStack() }
+                )
             }
             composable(Screen.PlaceDetail.route, arguments = placeIdArg) { entry ->
                 val placeId = entry.arguments?.getString(ARG_PLACE_ID).orEmpty()
@@ -163,7 +180,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     placeId = placeId,
                     onBack = { navController.popBackStack() },
                     onSeeAllReviews = { navController.navigate(Screen.ReviewList.createRoute(placeId)) },
-                    onWriteReview = { navController.navigate(Screen.AddReview.createRoute(placeId)) }
+                    onWriteReview = { navController.navigate(Screen.AddReview.createRoute(placeId)) },
+                    onEditPlace = { navController.navigate(Screen.EditPlace.createRoute(placeId)) },
+                    onPlaceDeleted = { navController.popBackStack() }
                 )
             }
 

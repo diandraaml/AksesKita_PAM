@@ -1,22 +1,23 @@
 package com.example.akseskita.screen.place
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.akseskita.components.PlaceholderScreen
-import com.example.akseskita.ui.theme.AksesKitaTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.akseskita.viewmodel.PlaceFormViewModel
 
-/** PLACEHOLDER. Dikerjakan Anggota 1 (form tambah tempat + upload foto ke Supabase Storage). */
+/** Form tambah tempat + upload foto ke Supabase Storage (Anggota 1). */
 @Composable
-fun AddPlaceScreen(onBack: () -> Unit) {
-    PlaceholderScreen(
+fun AddPlaceScreen(
+    onBack: () -> Unit,
+    onPlaceSaved: (placeId: String) -> Unit = { onBack() },
+    viewModel: PlaceFormViewModel = viewModel(factory = PlaceFormViewModel.factory(placeId = null))
+) {
+    PlaceFormScreen(
         title = "Tambah Tempat",
-        description = "Placeholder. Form tempat dan upload foto dikerjakan Anggota 1.",
-        onBack = onBack
+        subtitle = "Bagikan informasi aksesibilitas tempat umum agar orang lain dapat merencanakan kunjungan dengan lebih tenang.",
+        submitLabel = "Simpan tempat",
+        successMessage = "Tempat berhasil ditambahkan.",
+        viewModel = viewModel,
+        onBack = onBack,
+        onSaved = onPlaceSaved
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun AddPlaceScreenPreview() {
-    AksesKitaTheme { AddPlaceScreen(onBack = {}) }
 }
