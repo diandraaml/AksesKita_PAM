@@ -33,6 +33,9 @@ sealed class Screen(val route: String) {
     }
 
     // Komunitas
+    data object EditCommunity : Screen("edit_community/{$ARG_COMMUNITY_ID}") {
+        fun createRoute(id: String) = "edit_community/$id"
+    }
     data object AddCommunity : Screen("add_community")
     data object CommunityDetail : Screen("community_detail/{$ARG_COMMUNITY_ID}") {
         fun createRoute(communityId: String) = "community_detail/$communityId"

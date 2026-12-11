@@ -33,6 +33,7 @@ data class ReviewInsert(
 @Serializable
 data class CommunityInsert(
     val name: String,
+    val category: String = "general_inclusion",
     val description: String? = null,
     @SerialName("image_url") val imageUrl: String? = null
 )

@@ -9,5 +9,6 @@ data class Message(
     @SerialName("community_id") val communityId: String,
     @SerialName("user_id") val userId: String,
     val message: String,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("deleted_at") val deletedAt: String? = null
 )

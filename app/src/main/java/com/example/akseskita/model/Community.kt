@@ -11,5 +11,6 @@ data class Community(
     val name: String,
     val description: String? = null,
     @SerialName("image_url") val imageUrl: String? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    val category: String = "general_inclusion"
 )

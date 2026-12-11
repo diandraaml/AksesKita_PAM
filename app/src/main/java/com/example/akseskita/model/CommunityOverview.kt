@@ -17,7 +17,8 @@ data class CommunityOverview(
     @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("member_count") val memberCount: Int = 0,
-    @SerialName("is_member") val isMember: Boolean = false
+    @SerialName("is_member") val isMember: Boolean = false,
+    val category: String = "general_inclusion"
 ) {
     /** Untuk CommunityCard (menerima Community + memberCount + isMember). */
     fun toCommunity() = Community(
@@ -26,6 +27,7 @@ data class CommunityOverview(
         name = name,
         description = description,
         imageUrl = imageUrl,
-        createdAt = createdAt
+        createdAt = createdAt,
+        category = category
     )
 }

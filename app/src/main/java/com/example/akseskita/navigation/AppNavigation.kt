@@ -29,6 +29,7 @@ import com.example.akseskita.components.bottomNavItems
 import com.example.akseskita.screen.auth.LoginScreen
 import com.example.akseskita.screen.auth.RegisterScreen
 import com.example.akseskita.screen.auth.SplashScreen
+import com.example.akseskita.screen.community.CommunityFormScreen
 import com.example.akseskita.screen.community.AddCommunityScreen
 import com.example.akseskita.screen.community.ChatScreen
 import com.example.akseskita.screen.community.CommunityDetailScreen
@@ -209,19 +210,24 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(Screen.AddCommunity.route) {
-                AddCommunityScreen(onBack = { navController.popBackStack() })
+                AddCommunityScreen(onBack = { navController.popBackStack() }, onSaved = { id -> navController.navigate(Screen.Chat.createRoute(id)) { popUpTo(Screen.AddCommunity.route) { inclusive = true } } })
+            }
+            composable(Screen.EditCommunity.route, arguments = communityIdArg) { entry ->
+                CommunityFormScreen(entry.arguments?.getString(ARG_COMMUNITY_ID).orEmpty(), { navController.popBackStack() }, { navController.popBackStack() })
             }
             composable(Screen.CommunityDetail.route, arguments = communityIdArg) { entry ->
                 val communityId = entry.arguments?.getString(ARG_COMMUNITY_ID).orEmpty()
                 CommunityDetailScreen(
                     communityId = communityId,
                     onBack = { navController.popBackStack() },
-                    onOpenChat = { navController.navigate(Screen.Chat.createRoute(communityId)) }
+                    onOpenChat = { navController.navigate(Screen.Chat.createRoute(communityId)) { popUpTo(Screen.CommunityDetail.route) { inclusive = true }; launchSingleTop = true } },
+                    onEdit = { navController.navigate(Screen.EditCommunity.createRoute(communityId)) },
+                    onLeft = { navController.navigate(Screen.CommunityList.route) { popUpTo(Screen.CommunityList.route) { inclusive = true }; launchSingleTop = true } }
                 )
             }
             composable(Screen.Chat.route, arguments = communityIdArg) { entry ->
                 val communityId = entry.arguments?.getString(ARG_COMMUNITY_ID).orEmpty()
-                ChatScreen(communityId = communityId, onBack = { navController.popBackStack() })
+                ChatScreen(communityId = communityId, onBack = { navController.popBackStack() }, onInfo = { navController.navigate(Screen.CommunityDetail.createRoute(communityId)) })
             }
         }
     }
