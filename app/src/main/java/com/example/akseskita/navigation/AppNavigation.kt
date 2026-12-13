@@ -48,10 +48,6 @@ import com.example.akseskita.viewmodel.AuthViewModel
 
 private val authRoutes = setOf(Screen.Splash.route, Screen.Login.route, Screen.Register.route)
 
-/**
- * FILE BERSAMA. Setiap anggota hanya menambah/mengubah blok composable() milik fiturnya
- * dan koordinasikan lewat Pull Request agar tidak terjadi merge conflict.
- */
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
@@ -146,7 +142,24 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             }
 
             // ---------- Halaman utama ----------
-            composable(Screen.Home.route) { HomeScreen(viewModel = authViewModel) }
+            composable(Screen.Home.route) {
+                val openTab: (String) -> Unit = { route ->
+                    navController.navigate(route) {
+                        popUpTo(Screen.Home.route) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+                HomeScreen(
+                    viewModel = authViewModel,
+                    onExplore = { openTab(Screen.PlaceList.route) },
+                    onAddPlace = { navController.navigate(Screen.AddPlace.route) },
+                    onCommunities = { openTab(Screen.CommunityList.route) },
+                    onProfile = { openTab(Screen.Profile.route) },
+                    onPlaceClick = { id -> navController.navigate(Screen.PlaceDetail.createRoute(id)) },
+                    onCommunityClick = { id -> navController.navigate(Screen.CommunityDetail.createRoute(id)) }
+                )
+            }
             composable(Screen.Profile.route) { ProfileScreen(viewModel = authViewModel) }
 
             // ---------- Tempat (Anggota 1) ----------
