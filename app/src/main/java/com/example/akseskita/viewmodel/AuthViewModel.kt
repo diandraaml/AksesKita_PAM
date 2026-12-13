@@ -75,21 +75,35 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             _uiState.update { it.copy(fieldErrors = errors, errorMessage = null) }
             return
         }
-        _uiState.update { it.copy(isLoading = true, errorMessage = null, fieldErrors = AuthFieldErrors()) }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null, fieldErrors = AuthFieldErrors(), registrationSuccess = false, pendingEmailConfirmation = null) }
         viewModelScope.launch {
             repository.signUp(name.trim(), email.trim(), password)
                 .onSuccess { result ->
-                    _uiState.update {
-                        when (result) {
-                            is SignUpResult.SignedIn -> it.copy(
-                                isLoading = false,
-                                status = AuthStatus.Authenticated,
-                                user = result.user
-                            )
-                            is SignUpResult.EmailConfirmationRequired -> it.copy(
-                                isLoading = false,
-                                pendingEmailConfirmation = result.email
-                            )
+                    when (result) {
+                        is SignUpResult.SignedIn -> {
+                            // Supabase dapat membuat sesi otomatis saat registrasi.
+                            // Akhiri sesi tersebut sebelum kembali ke Login.
+                            repository.signOut()
+                                .onSuccess {
+                                    _uiState.update {
+                                        it.copy(
+                                            isLoading = false,
+                                            status = AuthStatus.Unauthenticated,
+                                            user = null,
+                                            registrationSuccess = true
+                                        )
+                                    }
+                                }
+                                .onFailure { error ->
+                                    _uiState.update {
+                                        it.copy(isLoading = false, errorMessage = error.toUserMessage())
+                                    }
+                                }
+                        }
+                        is SignUpResult.EmailConfirmationRequired -> {
+                            _uiState.update {
+                                it.copy(isLoading = false, pendingEmailConfirmation = result.email)
+                            }
                         }
                     }
                 }
@@ -123,7 +137,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     /** Dipanggil saat berpindah halaman agar pesan lama tidak terbawa. */
     fun clearMessages() {
         _uiState.update {
-            it.copy(errorMessage = null, fieldErrors = AuthFieldErrors(), pendingEmailConfirmation = null)
+            it.copy(errorMessage = null, fieldErrors = AuthFieldErrors(), pendingEmailConfirmation = null, registrationSuccess = false)
         }
     }
 

@@ -34,5 +34,6 @@ data class AuthUiState(
     /** Terisi (dengan alamat email) bila pendaftaran berhasil tetapi email harus dikonfirmasi dulu. */
     val pendingEmailConfirmation: String? = null,
     /** true bila memakai autentikasi tiruan (Tahap A). */
-    val isMockMode: Boolean = false
+    val isMockMode: Boolean = false,
+    val registrationSuccess: Boolean = false
 )
